@@ -7,13 +7,21 @@ inputs:
     default: ''
     description: 'The username of your builder account.'
   password:
-    required: true
-    default: ''
-    description: 'The password of your builder account.'
+    required: false
+    description: 'The password of your builder account. Required unless totp or configVdf is set.'
   shared_secret:
-    required: true
-    default: ''
-    description: 'Steam shared secret. Used to generate 2FA codes. Can be found in the .maFile.'
+    required: false
+    description: 'Steam Guard shared secret in Base64. Requires password. Omit totp and configVdf.'
+  totp:
+    required: false
+    description: 'The TOTP to use for login.'
+  configVdf:
+    required: false
+    description: >-
+      The base64-encoded contents of STEAM_HOME/config/config.vdf (e.g. via
+      `cat config.vdf | base64`), so a previously-authorized session can be
+      reused without a TOTP code on every run. Passed through unchanged, so
+      it must already be base64-encoded - do not decode it yourself.
   appId:
     required: true
     default: ''
@@ -26,94 +34,121 @@ inputs:
     description: 'Description for this build.'
   rootPath:
     required: false
+    default: '.'
     description: 'The root path to your builds. This is the base of which depots will search your files.'
   depot1Path:
     required: false
     description: 'The path to depot1.'
+  depot1Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot1. Defaults to firstDepotIdOverride or appId plus one.'
   depot1InstallScriptPath:
     required: false
     description: 'The path to the install script for depot1.'
   depot2Path:
     required: false
     description: 'The path to depot2.'
+  depot2Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot2. Defaults to the depot1 ID plus one.'
   depot2InstallScriptPath:
     required: false
     description: 'The path to the install script for depot2.'
   depot3Path:
     required: false
     description: 'The path to depot3.'
+  depot3Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot3. Defaults to the depot1 ID plus two.'
   depot3InstallScriptPath:
     required: false
     description: 'The path to the install script for depot3.'
   depot4Path:
     required: false
     description: 'The path to depot4.'
+  depot4Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot4. Defaults to the depot1 ID plus three.'
   depot4InstallScriptPath:
     required: false
     description: 'The path to the install script for depot4.'
   depot5Path:
     required: false
     description: 'The path to depot5.'
+  depot5Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot5. Defaults to the depot1 ID plus four.'
   depot5InstallScriptPath:
     required: false
     description: 'The path to the install script for depot5.'
   depot6Path:
     required: false
     description: 'The path to depot6.'
+  depot6Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot6. Defaults to the depot1 ID plus five.'
   depot6InstallScriptPath:
     required: false
     description: 'The path to the install script for depot6.'
   depot7Path:
     required: false
     description: 'The path to depot7.'
+  depot7Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot7. Defaults to the depot1 ID plus six.'
   depot7InstallScriptPath:
     required: false
     description: 'The path to the install script for depot7.'
   depot8Path:
     required: false
     description: 'The path to depot8.'
+  depot8Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot8. Defaults to the depot1 ID plus seven.'
   depot8InstallScriptPath:
     required: false
     description: 'The path to the install script for depot8.'
   depot9Path:
     required: false
     description: 'The path to depot9.'
+  depot9Id:
+    required: false
+    description: 'Explicit Steam depot ID for depot9. Defaults to the depot1 ID plus eight.'
   depot9InstallScriptPath:
     required: false
     description: 'The path to the install script for depot9.'
   releaseBranch:
     required: false
     description: 'The branch within steam that this build will be automatically put live on.'
+  extraExclusions:
+    required: false
+    description: 'Comma-separated extra file-exclusion glob patterns for the depot, beyond the built-in defaults (*.pdb, *.log, *.vdf, Burst debug/backup folders). Example: "*.pdb,Docs/*,*.tmp".'
+  debugBranch:
+    required: false
+    description: 'If set to true, include debug symbols and directories in the upload'
+    default: 'false'
+  cliVersion:
+    required: false
+    default: 'latest'
+    description: >-
+      Release tag of the game-ci/cli binary to install and run (e.g.
+      "v0.1.0"). Defaults to the latest release; pin this for reproducible
+      builds.
+  githubToken:
+    required: false
+    default: '${{ github.token }}'
+    description: >-
+      Token used to authenticate the GitHub requests that install the game-ci
+      CLI: resolving cliVersion: latest to a concrete release tag, and
+      downloading the release itself. Defaults to the token GitHub Actions
+      provides for every run automatically - no need to set this unless you
+      have a reason to override it.
 outputs:
-  manifest:
-    description: "The path to the generated manifest.vdf"
+  buildId:
+    description: 'The Steam BuildID of the uploaded build, when SteamCMD reports one.'
+branding:
+  icon: 'upload-cloud'
+  color: 'gray-dark'
 runs:
-  using: "docker"
-  image: Dockerfile
-  env:
-    steam_username: ${{ inputs.username }}
-    steam_password: ${{ inputs.password }}
-    steam_shared_secret: ${{ inputs.shared_secret }}
-    appId: ${{ inputs.appId }}
-    firstDepotIdOverride: ${{ inputs.firstDepotIdOverride }}
-    buildDescription: ${{ inputs.buildDescription }}
-    rootPath: ${{ inputs.rootPath }}
-    depot1Path: ${{ inputs.depot1Path }}
-    depot1InstallScriptPath: ${{ inputs.depot1InstallScriptPath }}
-    depot2Path: ${{ inputs.depot2Path }}
-    depot2InstallScriptPath: ${{ inputs.depot2InstallScriptPath }}
-    depot3Path: ${{ inputs.depot3Path }}
-    depot3InstallScriptPath: ${{ inputs.depot3InstallScriptPath }}
-    depot4Path: ${{ inputs.depot4Path }}
-    depot4InstallScriptPath: ${{ inputs.depot4InstallScriptPath }}
-    depot5Path: ${{ inputs.depot5Path }}
-    depot5InstallScriptPath: ${{ inputs.depot5InstallScriptPath }}
-    depot6Path: ${{ inputs.depot6Path }}
-    depot6InstallScriptPath: ${{ inputs.depot6InstallScriptPath }}
-    depot7Path: ${{ inputs.depot7Path }}
-    depot7InstallScriptPath: ${{ inputs.depot7InstallScriptPath }}
-    depot8Path: ${{ inputs.depot8Path }}
-    depot8InstallScriptPath: ${{ inputs.depot8InstallScriptPath }}
-    depot9Path: ${{ inputs.depot9Path }}
-    depot9InstallScriptPath: ${{ inputs.depot9InstallScriptPath }}
-    releaseBranch: ${{ inputs.releaseBranch }}
+  using: 'node24'
+  main: 'dist/index.js'
